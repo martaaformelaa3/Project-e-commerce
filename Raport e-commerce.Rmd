@@ -14,22 +14,12 @@ library(dplyr)
 library(tidyr)
 library(ggplot2)
 library(naniar)
-<<<<<<< HEAD
-library(dplyr)
-library(validate)
-library(validatetools)
-library(dcmodify)
-library(errorlocate)
-View(Dane)
-=======
 
 
 setwd("C:/Users/julia/Desktop/studia/Analiza danych w R/Projekt semestralny/Project-e-commerce/Dane")
 Dane <- read_excel("Wykaz_szkół_i_placówek_wg_stanu_na_30._IX._2018.xlsx")
 
 
-
->>>>>>> 984f150f78e4db4726cfbc8efebc8f998d73469f
 ```
 
 #1.Wprowadzenie
@@ -61,102 +51,7 @@ gg_miss_fct(Dane, fct = Województwo)
 
 ```
 
-<<<<<<< HEAD
 
-```{r}
-Dane %>%
-  group_by(Wishlist_Items)%>% 
-  miss_var_summary()
-```
-
-```{r}
-gg_miss_span(Dane,
-             Credit_Balance,
-             span_every = 500,
-               facet=Churned )
-```
-
-
-##2.2 Spójność danych
-
-moze do spr:
-Wiek (Age)
-
-Wartości ujemne lub zbyt niskie (np. 5.0).
-
-Wartości nierealistycznie wysokie (np. 200.0).
-
-Liczba zakupów (Total_Purchases)
-
-Wartości ujemne (np. -13.0).
-
-Ekstremalnie wysokie wartości dodatnie.
-
-Wskaźniki procentowe (przekroczenie zakresu 0–100%)
-
-Porzucenia koszyków (Cart_Abandonment_Rate sięgające do 143.7%).
-
-Użycie rabatów (Discount_Usage_Rate sięgające do 116.6%).
-
-Wskaźniki zwrotów (Returns_Rate) i otwarć e-maili (Email_Open_Rate).
-
-Wartości finansowe (Average_Order_Value oraz Lifetime_Value)
-
-Wartości odstające (np. średnia wartość zamówienia ponad 9600 przy standardowej średniej 123).
-
-Niespójności (np. sytuacje, gdzie Lifetime_Value jest niższe niż wartość pojedynczego zamówienia).
-
-Braki danych (NA)
-
-Sprawdzenie skali braków w kolumnach takich jak Social_Media_Engagement_Score, Credit_Balance, Mobile_App_Usage czy Wishlist_Items.
-
-Spójność logiki biznesowej
-
-Krótki staż (Membership_Years) przy nierealnie dużej liczbie zakupów lub recenzji.
-
-Korzystanie z aplikacji lub logowanie przy zerowym czasie sesji.
-
-Ujemne salda w punkcie Credit_Balance.
-
-Możliwe kierunki analizy biznesowej
-
-Przyczyny odejścia klientów (Churned) w zależności od liczby dni od ostatniego zakupu czy liczby zgłoszeń do serwisu.
-
-Segmentacja klientów na podstawie wartości i częstotliwości zakupów.
-
-Związek między korzystaniem ze zniżek a częstotliwością zwrotów.
-
-JAK NAJWIECEJ REG!!!!!!
-```{r} 
-reguly <- validator(
-  Age>0,
-  Age<150,
-  Total_Purchases>=0,
-  Membership_Years>=0)
-
-```
-
-```{r}
-cf <- confront(Dane, reguly)
-summary(cf)
-barplot(cf)
-
-```
-
-
-CZYSTE DANE MAMY MIEC NA ZAJECIA
-```{r cars}
-fixable_data <- replace_errors(retailes)
-#check nr of missings
-sum(is.na(retailers))
-sum(is.na(fixable_data))
-```
-
-
-COS O SIMPLYFY RULES
-
-=======
->>>>>>> 984f150f78e4db4726cfbc8efebc8f998d73469f
 ## R Markdown
 
 This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
