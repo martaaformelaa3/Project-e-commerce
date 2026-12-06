@@ -7,14 +7,9 @@ date: "2026-11-22"
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
-#wczytanie danych
 
 library(readxl)
-library(dplyr)
-library(tidyr)
-library(ggplot2)
 library(naniar)
-
 
 setwd("C:/Users/julia/Desktop/studia/Analiza danych w R/Projekt semestralny/Project-e-commerce/Dane")
 Dane <- read_excel("Wykaz_szkół_i_placówek_wg_stanu_na_30._IX._2018.xlsx")
@@ -28,26 +23,18 @@ Dane <- read_excel("Wykaz_szkół_i_placówek_wg_stanu_na_30._IX._2018.xlsx")
 
 ##2.1 Braki danych
 
-liczba braków danych to 'r n_miss(dane)', co stanowi 'r pct_miss(dane)' %wszystkich danych.
+liczba braków danych to `r n_miss(Dane)`, co stanowi `r pct_miss(Dane)` % wszystkich danych.
 
 ```{r}
 vis_miss(Dane, warn_large_data = FALSE)
 ```
 
 ```{r}
-
-#install.packages("pak")
-#pak::pak("njtierney/naniar")
-
 gg_miss_var(Dane)
 ```
 
 ```{r}
-
-library(ggplot2)
-library(naniar)
-
-gg_miss_fct(Dane, fct = Województwo)
+gg_miss_fct(Dane, fct = Województwo) #przez błędy wersji bibliotek ta wersja nie działa
 
 ```
 
