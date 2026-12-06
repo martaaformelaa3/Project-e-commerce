@@ -15,6 +15,9 @@ library(validate)
 library(validatetools)
 library(dcmodify)
 library(errorlocate)
+library(VIM)
+library(ggplot2)
+library(mice)
 
 Dane <- read_excel("Dane/Wypadki_Drogowe_Polska_2023.xlsx")
 
@@ -80,6 +83,7 @@ fixable_data <- replace_errors(Dane, reguly)
 sum(is.na(Dane))
 sum(is.na(fixable_data))
 ```
+
 ```{r simplify-rules}
 library(validatetools)
 
@@ -87,6 +91,7 @@ reguly_uproszczone <- simplify_rules(reguly)
 is_infeasible(reguly)
 detect_contradicting_if_rules(reguly)
 ```
+
 ```{r clean-data-final}
 
 Dane_czyste <- fixable_data %>%
@@ -102,17 +107,14 @@ cf_clean <- confront(Dane_czyste, reguly)
 summary(cf_clean)
 plot(cf_clean)
 ```
+
 ```{r}
-Dane_czyste <- fixable_data %>%
+Dane_hd <- hotdeck(fixable_data, variable = "Wiek_Sprawcy", imp_var = FALSE)
+
+Dane_czyste <- Dane_hd %>%
   mutate(
-    # Imputacja wieku medianą
-    Wiek_Sprawcy = ifelse(is.na(Wiek_Sprawcy), median(Wiek_Sprawcy, na.rm = TRUE), Wiek_Sprawcy),
-    
-    # Domyślne wartości dla rannych i zabitych (jeśli powstało NA po replace_errors)
     Liczba_Zabitych = ifelse(is.na(Liczba_Zabitych), 0, Liczba_Zabitych),
     Liczba_Rannych = ifelse(is.na(Liczba_Rannych), 0, Liczba_Rannych),
-    
-    # Liczba uczestników musi być CO NAJMNIEJ równa sumie rannych i zabitych (minimum 1)
     Liczba_Uczestnikow = ifelse(
       is.na(Liczba_Uczestnikow) | Liczba_Uczestnikow < (Liczba_Zabitych + Liczba_Rannych),
       pmax(1, Liczba_Zabitych + Liczba_Rannych),
@@ -120,10 +122,56 @@ Dane_czyste <- fixable_data %>%
     )
   )
 
-# Ponowna konfrontacja - teraz znikną wszystkie czerwone i szare paski!
 cf_clean <- confront(Dane_czyste, reguly)
+summary(cf_clean)
 plot(cf_clean)
 ```
+```{r}
+Dane_mice <- Dane_czyste %>%
+  select(
+    Warunki_Pogodowe,
+    Stan_Nawierzchni,
+    Miesiac,
+    Obszar,
+    Warunki_Oswietleniowe,
+    Wojewodztwo
+  ) %>%
+  mutate(across(where(is.character), as.factor),
+         Miesiac = as.factor(Miesiac))
+metody <- make.method(Dane_mice)
+
+metody[] <- ""
+
+metody["Warunki_Pogodowe"] <- "cart"
+metody["Stan_Nawierzchni"] <- "cart"
+
+metody
+
+imputacja <- mice(
+  Dane_mice,
+  m = 5,
+  maxit = 5,
+  method = metody,
+  seed = 123)
+Dane_mice_uzupelnione <- complete(imputacja, 1)
+
+Dane_czyste$Warunki_Pogodowe <-
+  Dane_mice_uzupelnione$Warunki_Pogodowe
+
+Dane_czyste$Stan_Nawierzchni <-
+  Dane_mice_uzupelnione$Stan_Nawierzchni
+miss_var_summary(Dane_czyste)
+
+vis_miss(Dane_czyste, warn_large_data = FALSE)
+
+plot(imputacja)
+
+cf_clean <- confront(Dane_czyste, reguly)
+summary(cf_clean)
+
+```
+
+
 
 ## R Markdown
 
