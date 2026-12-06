@@ -1,2 +1,1 @@
-install.packages("naniar")
-library("naniar")
+#nottki

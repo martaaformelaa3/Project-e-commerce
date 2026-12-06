@@ -9,11 +9,14 @@ date: "2026-11-22"
 knitr::opts_chunk$set(echo = TRUE)
 
 library(readxl)
+library(dplyr)
 library(naniar)
+library(validate)
+library(validatetools)
+library(dcmodify)
+library(errorlocate)
 
-setwd("C:/Users/julia/Desktop/studia/Analiza danych w R/Projekt semestralny/Project-e-commerce/Dane")
-Dane <- read_excel("Wykaz_szkół_i_placówek_wg_stanu_na_30._IX._2018.xlsx")
-
+Dane <- read_excel("Dane/Wypadki_Drogowe_Polska_2023.xlsx")
 
 ```
 
@@ -34,10 +37,93 @@ gg_miss_var(Dane)
 ```
 
 ```{r}
-gg_miss_fct(Dane, fct = Województwo) #przez błędy wersji bibliotek ta wersja nie działa
+gg_miss_fct(Dane, fct = Sprawca_Alkohol) 
+```
+
+```{r}
+Dane %>%
+  group_by(Sprawca_Rodzaj) %>% 
+  miss_var_summary()
+```
+
+```{r}
+gg_miss_span(Dane,
+             Wiek_Sprawcy,
+             span_every = 500,
+             facet = Sprawca_Alkohol)
+```
+
+```{r}
+reguly <- validator(
+  Wiek_Sprawcy >= 14,
+  Wiek_Sprawcy <= 100,
+  Liczba_Uczestnikow >= 1,
+  Liczba_Zabitych >= 0,
+  Liczba_Rannych >= 0,
+  Liczba_Zabitych + Liczba_Rannych <= Liczba_Uczestnikow,
+  IF(Sprawca_Rodzaj == "Pieszy", is.na(Pojazd_Sprawcy)),
+  IF(Sprawca_Rodzaj == "Kierujący pojazdem" & !is.na(Pojazd_Sprawcy), Pojazd_Sprawcy %in% c("Samochód osobowy", "Samochód ciężarowy", "Motocykl", "Rower/Hajnajnoga", "Autobus")),
+  IF(!is.na(Pojazd_Sprawcy) & Pojazd_Sprawcy == "Samochód osobowy", Wiek_Sprawcy >= 17),
+  IF(!is.na(Pojazd_Sprawcy) & Pojazd_Sprawcy %in% c("Samochód ciężarowy", "Autobus"), Wiek_Sprawcy >= 21)
+)
+reguly
+
+cf <- confront(Dane, reguly)
+summary(cf)
+plot(cf)
 
 ```
 
+```{r}
+fixable_data <- replace_errors(Dane, reguly)
+
+sum(is.na(Dane))
+sum(is.na(fixable_data))
+```
+```{r simplify-rules}
+library(validatetools)
+
+reguly_uproszczone <- simplify_rules(reguly)
+is_infeasible(reguly)
+detect_contradicting_if_rules(reguly)
+```
+```{r clean-data-final}
+
+Dane_czyste <- fixable_data %>%
+  mutate(
+    Wiek_Sprawcy = ifelse(is.na(Wiek_Sprawcy), median(Wiek_Sprawcy, na.rm = TRUE), Wiek_Sprawcy),
+    Liczba_Uczestnikow = pmax(1, Liczba_Uczestnikow),
+    Liczba_Zabitych = pmax(0, Liczba_Zabitych),
+    Liczba_Rannych = pmax(0, Liczba_Rannych)
+  )
+
+
+cf_clean <- confront(Dane_czyste, reguly)
+summary(cf_clean)
+plot(cf_clean)
+```
+```{r}
+Dane_czyste <- fixable_data %>%
+  mutate(
+    # Imputacja wieku medianą
+    Wiek_Sprawcy = ifelse(is.na(Wiek_Sprawcy), median(Wiek_Sprawcy, na.rm = TRUE), Wiek_Sprawcy),
+    
+    # Domyślne wartości dla rannych i zabitych (jeśli powstało NA po replace_errors)
+    Liczba_Zabitych = ifelse(is.na(Liczba_Zabitych), 0, Liczba_Zabitych),
+    Liczba_Rannych = ifelse(is.na(Liczba_Rannych), 0, Liczba_Rannych),
+    
+    # Liczba uczestników musi być CO NAJMNIEJ równa sumie rannych i zabitych (minimum 1)
+    Liczba_Uczestnikow = ifelse(
+      is.na(Liczba_Uczestnikow) | Liczba_Uczestnikow < (Liczba_Zabitych + Liczba_Rannych),
+      pmax(1, Liczba_Zabitych + Liczba_Rannych),
+      Liczba_Uczestnikow
+    )
+  )
+
+# Ponowna konfrontacja - teraz znikną wszystkie czerwone i szare paski!
+cf_clean <- confront(Dane_czyste, reguly)
+plot(cf_clean)
+```
 
 ## R Markdown
 
