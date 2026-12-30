@@ -58,7 +58,7 @@ gg_miss_var(Dane)
 ```
 
 ```{r}
-gg_miss_fct(Dane, fct = Sprawca_Alkohol) 
+#gg_miss_fct(Dane, fct = Sprawca_Alkohol) 
 ```
 
 ```{r}
