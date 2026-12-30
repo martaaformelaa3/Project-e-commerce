@@ -220,7 +220,8 @@ summary(confront(Dane_czyste, reguly))
 
 #3. Wizualizacja danych i analiza eksploracyjna
 
-
+```{r child = 'wykresy_marta.Rmd'}
+```
 
 ## R Markdown
 
