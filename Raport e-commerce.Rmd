@@ -23,11 +23,13 @@ Dane <- read_excel("Dane/Wypadki_Drogowe_Polska_2023.xlsx")
 
 ```
 
-#1.Wprowadzenie
+#1. Wprowadzenie
 
-#2.Porządkowanie i czyszczenie danych
+Celem niniejszego raportu jest kompleksowa analiza statystyczna zdarzeń drogowych w Polsce w 2023 roku na podstawie zbioru liczącego 20 000 obserwacji oraz 21 zmiennych opisujących czas, lokalizację, warunki atmosferyczne, profil sprawcy oraz skutki wypadków.
 
-##2.1 Braki danych
+#2. Porządkowanie i czyszczenie danych
+
+##2.1 Diagnoza braków danych i walidacja reguł
 
 liczba braków danych to `r n_miss(Dane)`, co stanowi `r pct_miss(Dane)` % wszystkich danych.
 
@@ -77,6 +79,8 @@ plot(cf)
 
 ```
 
+##2.2 Naprawa błędów i imputacja braków (Hot-Deck oraz MICE CART)
+
 ```{r}
 fixable_data <- replace_errors(Dane, reguly)
 
@@ -107,7 +111,7 @@ cf_clean <- confront(Dane_czyste, reguly)
 summary(cf_clean)
 plot(cf_clean)
 ```
-
+# Imputacja wieku metodą Hot-Deck oraz korekta spójności liczby uczestników
 ```{r}
 Dane_hd <- hotdeck(fixable_data, variable = "Wiek_Sprawcy", imp_var = FALSE)
 
@@ -126,6 +130,7 @@ cf_clean <- confront(Dane_czyste, reguly)
 summary(cf_clean)
 plot(cf_clean)
 ```
+# Wielokrotna imputacja zmiennych pogodowych i nawierzchni metodą CART (MICE)
 ```{r}
 Dane_mice <- Dane_czyste %>%
   select(
@@ -170,6 +175,36 @@ cf_clean <- confront(Dane_czyste, reguly)
 summary(cf_clean)
 
 ```
+# Przygotowanie zmiennych pochodnych pod wykresy i analizy
+```{r}
+Dane_wykresy <- Dane_czyste %>%
+  mutate(
+    Godzina_num = as.numeric(substr(as.character(Godzina), 1, 2)),
+    Dzien_Tygodnia = factor(
+      Dzien_Tygodnia,
+      levels = c("Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota", "Niedziela")
+    ),
+    Miesiac_nazwa = factor(
+      Miesiac, levels = 1:12,
+      labels = c("Sty", "Lut", "Mar", "Kwi", "Maj", "Cze", "Lip", "Sie", "Wrz", "Paź", "Lis", "Gru")
+    ),
+    Pojazd_Sprawcy = recode(Pojazd_Sprawcy, "Rower/Hajnajnoga" = "Rower/Hulajnoga"),
+    Grupa_Wiekowa_Sprawcy = cut(
+      Wiek_Sprawcy, breaks = c(13, 17, 24, 39, 59, 100),
+      labels = c("14-17", "18-24", "25-39", "40-59", "60+")
+    ),
+    Czy_Smiertelny = ifelse(Liczba_Zabitych > 0, "Tak", "Nie"),
+    Poszkodowani_Razem = Liczba_Zabitych + Liczba_Rannych
+  )
+
+# Weryfikacja końcowa po czyszczeniu
+summary(confront(Dane_czyste, reguly))
+
+```
+
+#3. Wizualizacja danych i analiza eksploracyjna
+
+
 
 
 
