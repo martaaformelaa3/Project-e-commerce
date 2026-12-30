@@ -18,10 +18,26 @@ library(errorlocate)
 library(VIM)
 library(ggplot2)
 library(mice)
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(naniar)
+library(validate)
+library(validatetools)
+library(dcmodify)
+library(errorlocate)
+library(VIM)
+library(mice)
+library(ggplot2)
+library(ggpubr)
+library(scales)
+library(knitr)
+
 
 Dane <- read_excel("Dane/Wypadki_Drogowe_Polska_2023.xlsx")
 
 ```
+
 
 #1. Wprowadzenie
 
@@ -203,8 +219,6 @@ summary(confront(Dane_czyste, reguly))
 ```
 
 #3. Wizualizacja danych i analiza eksploracyjna
-
-
 
 
 
