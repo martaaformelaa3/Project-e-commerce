@@ -38,7 +38,6 @@ Dane <- read_excel("Dane/Wypadki_Drogowe_Polska_2023.xlsx")
 
 ```
 
-
 #1. Wprowadzenie
 
 Celem niniejszego raportu jest kompleksowa analiza statystyczna zdarzeń drogowych w Polsce w 2023 roku na podstawie zbioru liczącego 20 000 obserwacji oraz 21 zmiennych opisujących czas, lokalizację, warunki atmosferyczne, profil sprawcy oraz skutki wypadków.
@@ -127,7 +126,9 @@ cf_clean <- confront(Dane_czyste, reguly)
 summary(cf_clean)
 plot(cf_clean)
 ```
+
 # Imputacja wieku metodą Hot-Deck oraz korekta spójności liczby uczestników
+
 ```{r}
 Dane_hd <- hotdeck(fixable_data, variable = "Wiek_Sprawcy", imp_var = FALSE)
 
@@ -146,7 +147,9 @@ cf_clean <- confront(Dane_czyste, reguly)
 summary(cf_clean)
 plot(cf_clean)
 ```
+
 # Wielokrotna imputacja zmiennych pogodowych i nawierzchni metodą CART (MICE)
+
 ```{r}
 Dane_mice <- Dane_czyste %>%
   select(
@@ -191,7 +194,9 @@ cf_clean <- confront(Dane_czyste, reguly)
 summary(cf_clean)
 
 ```
+
 # Przygotowanie zmiennych pochodnych pod wykresy i analizy
+
 ```{r}
 Dane_wykresy <- Dane_czyste %>%
   mutate(
@@ -220,11 +225,13 @@ summary(confront(Dane_czyste, reguly))
 
 #3. Wizualizacja danych i analiza eksploracyjna
 
-```{r child = 'wykresy_marta.Rmd'}
+```{r, results='asis'}
+ch1_2_3 <- source("./wykresy_marta.R", encoding = "UTF-8")
 ```
 
 ```{r child = 'czesc_Julia.Rmd'}
 ```
+
 ## R Markdown
 
 This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
