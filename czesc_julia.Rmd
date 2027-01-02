@@ -1,0 +1,76 @@
+## 3.2 Warunki drogowe oraz profil sprawcy wypadku
+
+```{r julia-wykres-5}
+# WYKRES 5: Wpływ oświetlenia i stanu nawierzchni na rodzaj zdarzenia
+Dane_wykresy %>%
+  count(Warunki_Oswietleniowe, Stan_Nawierzchni, Rodzaj_Zdarzenia) %>%
+  ggplot(aes(x = Stan_Nawierzchni, y = n, fill = Rodzaj_Zdarzenia)) +
+  geom_col(position = "fill") +
+  facet_wrap(~ Warunki_Oswietleniowe) +
+  scale_y_continuous(labels = percent_format()) +
+  scale_fill_brewer(palette = "Dark2") +
+  guides(fill = guide_legend(ncol = 2)) +
+  labs(
+    title = "Rodzaj zdarzenia w zależności od oświetlenia i stanu nawierzchni",
+    x = "Stan nawierzchni", y = "Udział procentowy", fill = "Rodzaj zdarzenia"
+  ) +
+  theme_pubr() +
+  theme(axis.text.x = element_text(angle = 25, hjust = 1))
+```
+
+Komentarz: Na nawierzchni zaśnieżonej/oblodzonej oraz w nocy na drogach nieoświetlonych wyraźnie rośnie udział najechań na drzewo, barierę ochronną oraz wywróceń pojazdu (utrata panowania nad pojazdem).
+
+```{r julia-wykres-6}
+# WYKRES 6: Rozkład wieku sprawców wg rodzaju pojazdu (ggpubr violin + boxplot + ANOVA)
+Dane_wykresy %>%
+  filter(!is.na(Pojazd_Sprawcy)) %>%
+  ggviolin(
+    x = "Pojazd_Sprawcy", y = "Wiek_Sprawcy",
+    fill = "Pojazd_Sprawcy", palette = "jco",
+    add = "boxplot", add.params = list(fill = "white", width = 0.15),
+    orientation = "horizontal",
+    title = "Rozkład wieku sprawców według rodzaju pojazdu",
+    xlab = FALSE, ylab = "Wiek sprawcy (lata)"
+  ) +
+  stat_compare_means(method = "anova", label.y = 78) +
+  theme(legend.position = "none")
+```
+
+Komentarz: Rozkład wieku różni się istotnie między grupami pojazdów (p\<0.001) – kierowcy autobusów i samochodów ciężarowych charakteryzują się wyższą średnią i medianą wieku niż kierowcy samochodów osobowych i motocykli.
+
+```{r julia-wykres-7}
+# WYKRES 7: Udział nietrzeźwych sprawców wg grup wiekowych i dni tygodnia
+Dane_wykresy %>%
+  filter(!is.na(Sprawca_Alkohol), !is.na(Grupa_Wiekowa_Sprawcy)) %>%
+  group_by(Grupa_Wiekowa_Sprawcy, Dzien_Tygodnia) %>%
+  summarise(Odsetek_Alkohol = mean(Sprawca_Alkohol == "Tak") * 100, .groups = "drop") %>%
+  ggplot(aes(x = Dzien_Tygodnia, y = Odsetek_Alkohol, color = Grupa_Wiekowa_Sprawcy, group = Grupa_Wiekowa_Sprawcy)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2.5) +
+  scale_color_brewer(palette = "Set1") +
+  labs(
+    title = "Odsetek nietrzeźwych sprawców według wieku i dnia tygodnia",
+    x = NULL, y = "Udział nietrzeźwych sprawców (%)", color = "Grupa wiekowa"
+  ) +
+  theme_pubr()
+```
+
+Komentarz: Najwyższy odsetek zdarzeń powodowanych pod wpływem alkoholu obserwuje się w soboty i niedziele, szczególnie w młodszych i średnich grupach wiekowych (18–24 oraz 25–39 lat).
+
+```{r julia-wykres-8}
+# WYKRES 8: Najczęstsze przyczyny wypadków wg kategorii sprawcy
+Dane_wykresy %>%
+  filter(Sprawca_Rodzaj %in% c("Kierujący pojazdem", "Pieszy")) %>%
+  count(Sprawca_Rodzaj, Przyczyna_Glowna) %>%
+  ggplot(aes(x = reorder(Przyczyna_Glowna, n), y = n, fill = Sprawca_Rodzaj)) +
+  geom_col(position = "dodge") +
+  coord_flip() +
+  scale_fill_manual(values = c("Kierujący pojazdem" = "#0073C2FF", "Pieszy" = "#EFC000FF")) +
+  labs(
+    title = "Przyczyny wypadków w podziale na kierujących i pieszych",
+    x = NULL, y = "Liczba wypadków", fill = "Sprawca"
+  ) +
+  theme_pubr()
+```
+
+Komentarz: Kierujący pojazdami odpowiadają przede wszystkim za nadmierną prędkość, wymuszenia pierwszeństwa i niezachowanie odległości, podczas gdy zdarzenia z winy pieszych wynikają głównie z wtargnięcia bezpośrednio przed nadjeżdżający pojazd.
